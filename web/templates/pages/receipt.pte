@@ -1,0 +1,160 @@
+|layout layouts/app|
+
+|section title| Receipt Details |/section|
+
+|section content|
+<div class="container">
+  <div class="columns no-print mb-4">
+    <div class="column">
+      <nav class="breadcrumb" aria-label="breadcrumbs">
+        <ul>
+          <li><a href="/app/|Tenant.Slug|/sales">Sales History</a></li>
+          <li class="is-active"><a href="#" aria-current="page">Receipt</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <div class="columns is-centered">
+    <!-- Receipt View Card -->
+    <div class="column is-6">
+      <!-- Buttons bar -->
+      <div class="buttons is-right no-print mb-4">
+        <button class="button is-primary" onclick="window.print()">
+          🖨️ Print Receipt
+        </button>
+        
+        |if Sale.Status == 'completed'|
+          <button 
+            hx-patch="/app/|Tenant.Slug|/sales/|Sale.ID|/void" 
+            hx-confirm="Are you sure you want to VOID this transaction? This action is permanent."
+            hx-target="body" 
+            class="button is-danger">
+            🚫 Void Transaction
+          </button>
+        |/if|
+      </div>
+
+      <!-- Actual Receipt Styling -->
+      <div class="box p-5" style="border: 1px dashed var(--border-color) !important; border-radius: 8px;">
+        <!-- Header -->
+        <div class="has-text-centered mb-5">
+          <h2 class="title is-4 mb-1">|Profile.BusinessName|</h2>
+          <p class="is-size-6 mb-1">|Profile.Address|</p>
+          <p class="is-size-7 mb-3">Tel: |Profile.ContactNumber|</p>
+          <hr style="border-top: 1px dashed var(--border-color); margin: 0.5rem 0;">
+          <h3 class="subtitle is-6 mt-2" style="font-weight: 600; text-transform: uppercase;">
+            |Sale.Status == 'voided' ? '⚠️ VOIDED RECEIPT' : 'SALES RECEIPT'|
+          </h3>
+        </div>
+
+        <!-- Metadata -->
+        <div class="is-size-7 mb-4">
+          <div class="columns is-mobile is-gapless mb-1">
+            <div class="column"><strong>Receipt No:</strong></div>
+            <div class="column has-text-right">|Sale.ReceiptNumber|</div>
+          </div>
+          <div class="columns is-mobile is-gapless mb-1">
+            <div class="column"><strong>Date & Time:</strong></div>
+            <div class="column has-text-right">|Sale.TimeFormatted|</div>
+          </div>
+          <div class="columns is-mobile is-gapless mb-1">
+            <div class="column"><strong>Payment Method:</strong></div>
+            <div class="column has-text-right" style="text-transform: uppercase;">|Sale.PaymentMethod|</div>
+          </div>
+          <div class="columns is-mobile is-gapless mb-1">
+            <div class="column"><strong>Status:</strong></div>
+            <div class="column has-text-right">
+              |if Sale.Status == 'completed'|
+                <span class="tag is-success is-light py-1">COMPLETED</span>
+              |else|
+                <span class="tag is-danger is-light py-1">VOIDED</span>
+              |/if|
+            </div>
+          </div>
+        </div>
+
+        <hr style="border-top: 1px dashed var(--border-color); margin: 0.5rem 0 1rem 0;">
+
+        <!-- Items Table -->
+        <table class="table is-fullwidth is-striped is-narrow is-size-7 mb-4" style="background: transparent !important;">
+          <thead>
+            <tr style="border-bottom: 1px dashed var(--border-color);">
+              <th>Item Description</th>
+              <th class="has-text-centered">Qty</th>
+              <th class="has-text-right">Price</th>
+              <th class="has-text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            |each item in SaleItems|
+              <tr style="background: transparent !important;">
+                <td>
+                  <strong>|item.ProductNameSnapshot|</strong>
+                  <br><span style="color: var(--text-muted);">|item.ProductCodeSnapshot|</span>
+                </td>
+                <td class="has-text-centered">|item.Quantity|</td>
+                <td class="has-text-right">|item.PriceFormatted|</td>
+                <td class="has-text-right">|item.TotalFormatted|</td>
+              </tr>
+            |/each|
+          </tbody>
+        </table>
+
+        <hr style="border-top: 1px dashed var(--border-color); margin: 1rem 0 0.5rem 0;">
+
+        <!-- Summary Totals -->
+        <div class="is-size-6">
+          <div class="columns is-mobile is-gapless mb-1">
+            <div class="column">Subtotal:</div>
+            <div class="column has-text-right">|Sale.SubtotalFormatted|</div>
+          </div>
+          <div class="columns is-mobile is-gapless mb-1" style="color: var(--text-muted);">
+            <div class="column">Discount:</div>
+            <div class="column has-text-right">-|Sale.DiscountFormatted|</div>
+          </div>
+          <div class="columns is-mobile is-gapless mb-2">
+            <div class="column"><strong>Total Amount:</strong></div>
+            <div class="column has-text-right"><strong style="color: var(--primary-green) !important;">|Sale.TotalFormatted|</strong></div>
+          </div>
+          
+          |if Sale.PaymentMethod == 'cash'|
+            <div class="columns is-mobile is-gapless mb-1" style="color: var(--text-muted); font-size: 0.85rem;">
+              <div class="column">Cash Tendered:</div>
+              <div class="column has-text-right">|Sale.CashReceivedFormatted|</div>
+            </div>
+            <div class="columns is-mobile is-gapless mb-1" style="color: var(--text-muted); font-size: 0.85rem;">
+              <div class="column">Change:</div>
+              <div class="column has-text-right">|Sale.ChangeFormatted|</div>
+            </div>
+          |/if|
+        </div>
+
+        <!-- Notes -->
+        |if Sale.Notes|
+          <hr style="border-top: 1px dashed var(--border-color); margin: 1rem 0 0.5rem 0;">
+          <div class="is-size-7">
+            <p><strong>Notes:</strong></p>
+            <p style="color: var(--text-muted);">|Sale.Notes|</p>
+          </div>
+        |/if|
+
+        <hr style="border-top: 1px dashed var(--border-color); margin: 1rem 0;">
+
+        <!-- Footer message -->
+        <div class="has-text-centered is-size-7 mt-4">
+          <p>|Profile.ReceiptMessage|</p>
+          <p class="mt-2" style="color: var(--text-muted);">Thank you for dining with us!</p>
+        </div>
+      </div>
+      
+      <!-- Back button -->
+      <div class="has-text-centered no-print mt-4">
+        <a href="/app/|Tenant.Slug|/sales" class="button">
+          ← Back to Sales History
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+|/section|

@@ -1,0 +1,186 @@
+/* Custom Dark-Green CSS Motif for Carinderia POS */
+
+:root {
+  --bg-color: #06140F;
+  --bg-secondary: #0B1F17;
+  --bg-card: #102A20;
+  --bg-surface: #16382A;
+  --primary-green: #22C55E;
+  --light-green: #86EFAC;
+  --text-primary: #ECFDF3;
+  --text-muted: #A7C7B4;
+  --border-color: #28533E;
+  --danger-color: #EF4444;
+  --warning-color: #F59E0B;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+}
+
+.hero {
+  background-color: var(--bg-secondary) !important;
+}
+
+.title {
+  color: var(--text-primary) !important;
+}
+
+.subtitle {
+  color: var(--text-muted) !important;
+}
+
+.box, .card {
+  background-color: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+
+.label {
+  color: var(--text-primary) !important;
+}
+
+.input, .textarea, .select select {
+  background-color: var(--bg-secondary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.input::placeholder, .textarea::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 0.5;
+}
+
+.input:focus, .textarea:focus, .select select:focus {
+  border-color: var(--primary-green) !important;
+  box-shadow: 0 0 0 0.125em rgba(34, 197, 94, 0.25) !important;
+}
+
+.button {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+  transition: all 0.2s ease-in-out;
+}
+
+.button:hover {
+  background-color: var(--bg-card) !important;
+  color: var(--light-green) !important;
+  border-color: var(--light-green) !important;
+}
+
+.button.is-primary {
+  background-color: var(--primary-green) !important;
+  color: #06140F !important;
+  font-weight: 600;
+  border: none !important;
+}
+
+.button.is-primary:hover {
+  background-color: var(--light-green) !important;
+  color: #06140F !important;
+}
+
+.button.is-danger {
+  background-color: var(--danger-color) !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+.button.is-danger:hover {
+  opacity: 0.9;
+}
+
+.table {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+}
+
+.table th {
+  color: var(--text-muted) !important;
+  border-bottom-color: var(--border-color) !important;
+}
+
+.table td {
+  border-bottom-color: var(--border-color) !important;
+}
+
+.table.is-hoverable tbody tr:hover {
+  background-color: var(--bg-surface) !important;
+}
+
+/* Sidebar and Layout */
+.app-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 250px;
+  background-color: var(--bg-secondary);
+  border-right: 1px solid var(--border-color);
+  padding: 1.5rem;
+}
+
+.main-content {
+  flex-grow: 1;
+  padding: 2rem;
+  background-color: var(--bg-color);
+}
+
+.sidebar-menu-list a {
+  color: var(--text-muted);
+  display: block;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+}
+
+.sidebar-menu-list a:hover, .sidebar-menu-list a.is-active {
+  background-color: var(--bg-surface);
+  color: var(--light-green);
+}
+
+/* POS specific styles */
+.pos-product-card {
+  cursor: pointer;
+  height: 100%;
+}
+.pos-product-card:hover {
+  border-color: var(--primary-green) !important;
+  transform: translateY(-2px);
+}
+
+.cart-sticky {
+  position: sticky;
+  top: 1.5rem;
+  max-height: calc(100vh - 3rem);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Receipt Print layout */
+@media print {
+  body {
+    background-color: white !important;
+    color: black !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .box, .card {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: black !important;
+  }
+}

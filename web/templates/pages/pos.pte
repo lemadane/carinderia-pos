@@ -1,0 +1,283 @@
+|layout layouts/app|
+
+|section title| POS Cashier |/section|
+
+|section content|
+<div x-data="posSystem(|json ProductsJson|)" class="container">
+  <div class="columns">
+    
+    <!-- Left Column: Product Selection -->
+    <div class="column is-7">
+      <div class="box mb-4">
+        <!-- Search and Category Filter -->
+        <div class="field is-grouped mb-4">
+          <p class="control is-expanded">
+            <input class="input" type="text" x-model="searchQuery" placeholder="🔍 Search menu name or code...">
+          </p>
+          <p class="control">
+            <span class="select">
+              <select x-model="selectedCategory">
+                <option value="">All Categories</option>
+                <template x-for="cat in categories" :key="cat">
+                  <option :value="cat" x-text="cat"></option>
+                </template>
+              </select>
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="columns is-multiline" style="max-height: calc(100vh - 12rem); overflow-y: auto;">
+        <template x-for="p in filteredProducts()" :key="p.ID">
+          <div class="column is-4">
+            <div class="box pos-product-card p-3 has-text-centered" @click="addToCart(p)">
+              <span class="tag is-dark is-pulled-right" x-text="p.Code"></span>
+              <div class="is-size-4 mt-2">🍲</div>
+              <h3 class="title is-6 mb-1 mt-2" x-text="p.Name"></h3>
+              <p class="subtitle is-6 mb-2" style="color: var(--primary-green) !important;" x-text="formatCentavos(p.PriceCentavos)"></p>
+              <button class="button is-primary is-small is-fullwidth">Add to Cart</button>
+            </div>
+          </div>
+        </template>
+        <div class="column is-12 has-text-centered py-6" x-show="filteredProducts().length === 0">
+          <p style="color: var(--text-muted);">No available products found matching the filters.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Cart Panel -->
+    <div class="column is-5">
+      <div class="box cart-sticky">
+        <h3 class="title is-4 mb-4" style="color: var(--primary-green) !important;">
+          🛒 Current Order
+        </h3>
+
+        <!-- Cart Items List -->
+        <div style="flex-grow: 1; overflow-y: auto; max-height: calc(100vh - 28rem); min-height: 120px;" class="mb-4">
+          <table class="table is-fullwidth is-striped">
+            <tbody>
+              <template x-for="item in cart" :key="item.product.ID">
+                <tr>
+                  <td>
+                    <span x-text="item.product.Name"></span>
+                    <p class="is-size-7" style="color: var(--text-muted);" x-text="formatCentavos(item.product.PriceCentavos)"></p>
+                  </td>
+                  <td class="has-text-centered" style="white-space: nowrap;">
+                    <!-- Quantity controls -->
+                    <button class="button is-small p-1" @click="decreaseQty(item)" style="width: 24px;">-</button>
+                    <strong class="mx-2" x-text="item.qty"></strong>
+                    <button class="button is-small p-1" @click="increaseQty(item)" style="width: 24px;">+</button>
+                  </td>
+                  <td class="has-text-right">
+                    <strong x-text="formatCentavos(item.product.PriceCentavos * item.qty)"></strong>
+                  </td>
+                  <td>
+                    <button class="delete" @click="removeFromCart(item)"></button>
+                  </td>
+                </tr>
+              </template>
+              <template x-if="cart.length === 0">
+                <tr>
+                  <td colspan="4" class="has-text-centered py-6" style="color: var(--text-muted);">
+                    Cart is empty. Add food items from the menu grid.
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Cart Summary & Calculation -->
+        <div class="border-top pt-3" style="border-top: 1px solid var(--border-color);">
+          <div class="level mb-2">
+            <div class="level-left"><span class="is-size-6">Subtotal</span></div>
+            <div class="level-right"><strong class="is-size-6" x-text="formatCentavos(subtotal())"></strong></div>
+          </div>
+          
+          <!-- Discount input -->
+          <div class="field is-horizontal mb-2">
+            <div class="field-label is-normal" style="text-align: left; flex-grow: 2;">
+              <label class="label is-size-6 font-weight-normal">Discount (₱)</label>
+            </div>
+            <div class="field-body">
+              <div class="field">
+                <p class="control">
+                  <input class="input is-small has-text-right" type="number" step="0.01" min="0" x-model.number="discount" @input="updateTotal()">
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="level mb-3">
+            <div class="level-left"><span class="is-size-5" style="font-weight: 600;">Grand Total</span></div>
+            <div class="level-right">
+              <strong class="is-size-4" style="color: var(--primary-green) !important;" x-text="formatCentavos(total())"></strong>
+            </div>
+          </div>
+
+          <!-- Checkout Form -->
+          <form action="/app/|Tenant.Slug|/sales" method="POST" @submit="handleSubmit($event)">
+            <!-- Serialized Cart Input -->
+            <input type="hidden" name="cart_json" :value="JSON.stringify(cartPayload())">
+            <input type="hidden" name="discount_peso" :value="discount">
+            
+            <!-- Payment Method -->
+            <div class="field mb-3">
+              <label class="label is-size-6">Payment Method</label>
+              <div class="control">
+                <div class="select is-fullwidth">
+                  <select name="payment_method" x-model="paymentMethod">
+                    <option value="cash">Cash</option>
+                    <option value="gcash">GCash (Manual)</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cash Received (Only for Cash payments) -->
+            <div class="field mb-3" x-show="paymentMethod === 'cash'">
+              <label class="label is-size-6">Cash Received (₱) <span class="has-text-danger">*</span></label>
+              <div class="control">
+                <input class="input" type="number" step="0.01" name="cash_received_peso" x-model.number="cashReceived" placeholder="0.00" :required="paymentMethod === 'cash'">
+              </div>
+            </div>
+
+            <!-- Change Preview -->
+            <div class="level mb-4" x-show="paymentMethod === 'cash'">
+              <div class="level-left"><span class="is-size-6">Change</span></div>
+              <div class="level-right">
+                <strong class="is-size-5" :style="change() < 0 ? 'color: var(--danger-color)' : 'color: var(--light-green)'" x-text="formatCentavos(change())"></strong>
+              </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="field mb-4">
+              <label class="label is-size-6">Notes / Remarks</label>
+              <div class="control">
+                <input class="input is-small" type="text" name="notes" placeholder="e.g. Table 5, take-out">
+              </div>
+            </div>
+
+            <button type="submit" class="button is-primary is-large is-fullwidth" :disabled="cart.length === 0 || (paymentMethod === 'cash' && change() < 0)">
+              💸 Complete Transaction
+            </button>
+          </form>
+
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+|/section|
+
+|section scripts|
+<script>
+  function posSystem(productsJson) {
+    const products = JSON.parse(productsJson) || [];
+    
+    // Extract unique categories
+    const categoriesSet = new Set();
+    products.forEach(p => {
+      if (p.Category) categoriesSet.add(p.Category);
+    });
+
+    return {
+      products: products,
+      categories: Array.from(categoriesSet),
+      searchQuery: '',
+      selectedCategory: '',
+      
+      cart: [],
+      discount: 0,
+      paymentMethod: 'cash',
+      cashReceived: 0,
+
+      filteredProducts() {
+        return this.products.filter(p => {
+          const matchQuery = p.Name.toLowerCase().includes(this.searchQuery.toLowerCase()) || 
+                             p.Code.toLowerCase().includes(this.searchQuery.toLowerCase());
+          const matchCategory = this.selectedCategory === '' || p.Category === this.selectedCategory;
+          return matchQuery && matchCategory;
+        });
+      },
+
+      addToCart(product) {
+        const existing = this.cart.find(item => item.product.ID === product.ID);
+        if (existing) {
+          existing.qty++;
+        } else {
+          this.cart.push({ product: product, qty: 1 });
+        }
+      },
+
+      increaseQty(item) {
+        item.qty++;
+      },
+
+      decreaseQty(item) {
+        if (item.qty > 1) {
+          item.qty--;
+        } else {
+          this.removeFromCart(item);
+        }
+      },
+
+      removeFromCart(item) {
+        this.cart = this.cart.filter(i => i.product.ID !== item.product.ID);
+      },
+
+      subtotal() {
+        return this.cart.reduce((sum, item) => sum + (item.product.PriceCentavos * item.qty), 0);
+      },
+
+      total() {
+        const sub = this.subtotal();
+        const discCentavos = Math.round((this.discount || 0) * 100);
+        const tot = sub - discCentavos;
+        return tot > 0 ? tot : 0;
+      },
+
+      change() {
+        if (this.paymentMethod !== 'cash') return 0;
+        const receivedCentavos = Math.round((this.cashReceived || 0) * 100);
+        return receivedCentavos - this.total();
+      },
+
+      formatCentavos(centavos) {
+        const isNeg = centavos < 0;
+        const absVal = Math.abs(centavos);
+        const pesos = Math.floor(absVal / 100);
+        const cents = absVal % 100;
+        const formatted = '₱' + pesos.toLocaleString() + '.' + (cents < 10 ? '0' + cents : cents);
+        return isNeg ? '-' + formatted : formatted;
+      },
+
+      cartPayload() {
+        return this.cart.map(item => ({
+          product_id: item.product.ID,
+          quantity: item.qty
+        }));
+      },
+
+      handleSubmit(e) {
+        // Prevent submit if cart is empty
+        if (this.cart.length === 0) {
+          e.preventDefault();
+          alert("Cart is empty!");
+          return;
+        }
+
+        // Prevent submit if cash received is insufficient
+        if (this.paymentMethod === 'cash' && this.change() < 0) {
+          e.preventDefault();
+          alert("Insufficient cash received!");
+          return;
+        }
+      }
+    };
+  }
+</script>
+|/section|

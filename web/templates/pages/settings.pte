@@ -1,0 +1,99 @@
+|layout layouts/app|
+
+|section title| Store Settings |/section|
+
+|section content|
+<div class="container">
+  <div class="columns mb-5">
+    <div class="column">
+      <h1 class="title is-2 mb-1" style="color: var(--primary-green) !important;">
+        Store Settings
+      </h1>
+      <p class="subtitle is-6" style="color: var(--text-muted);">
+        Update your business details and POS receipt configuration.
+      </p>
+    </div>
+  </div>
+
+  <div class="columns">
+    <div class="column is-8">
+      <div class="box">
+        
+        |if SuccessMessage|
+          <div class="notification is-success">
+            |SuccessMessage|
+          </div>
+        |/if|
+        |if ErrorMessage|
+          <div class="notification is-danger">
+            |ErrorMessage|
+          </div>
+        |/if|
+
+        <form action="/app/|Tenant.Slug|/settings" method="POST">
+          <!-- Business Name -->
+          <div class="field mb-4">
+            <label class="label">Carinderia/Business Name <span class="has-text-danger">*</span></label>
+            <div class="control">
+              <input class="input" type="text" name="business_name" value="|Profile.BusinessName|" required>
+            </div>
+            <p class="help" style="color: var(--text-muted);">This is also updated in the central platform directory.</p>
+          </div>
+
+          <div class="columns">
+            <!-- Contact Number -->
+            <div class="column is-6">
+              <div class="field mb-4">
+                <label class="label">Contact Number</label>
+                <div class="control">
+                  <input class="input" type="text" name="contact_number" value="|Profile.ContactNumber|">
+                </div>
+              </div>
+            </div>
+
+            <!-- Timezone -->
+            <div class="column is-6">
+              <div class="field mb-4">
+                <label class="label">Time Zone</label>
+                <div class="control">
+                  <input class="input" type="text" name="timezone" value="|Profile.TimeZone|" disabled>
+                </div>
+                <p class="help" style="color: var(--text-muted);">Locked to default Asia/Manila timezone.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Physical Address -->
+          <div class="field mb-4">
+            <label class="label">Physical Address</label>
+            <div class="control">
+              <input class="input" type="text" name="address" value="|Profile.Address|">
+            </div>
+          </div>
+
+          <!-- Receipt Footer Message -->
+          <div class="field mb-4">
+            <label class="label">Receipt Greeting Message</label>
+            <div class="control">
+              <input class="input" type="text" name="receipt_message" value="|Profile.ReceiptMessage|">
+            </div>
+            <p class="help" style="color: var(--text-muted);">E.g. "Salamat po, balik kayo!" shown at the bottom of customer receipts.</p>
+          </div>
+
+          <hr style="background-color: var(--border-color); height: 1px; margin: 1.5rem 0;">
+
+          <!-- Save Button -->
+          <div class="field">
+            <div class="control">
+              <button type="submit" class="button is-primary">
+                💾 Save Configuration
+              </button>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+|/section|

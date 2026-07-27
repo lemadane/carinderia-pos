@@ -1,0 +1,27 @@
+|layout layouts/app|
+
+|section title| Page Not Found |/section|
+
+|section content|
+<div class="container py-6">
+  <div class="columns is-centered">
+    <div class="column is-6">
+      <div class="box p-6 has-text-centered" style="border-radius: 12px;">
+        <div class="is-size-1 mb-4">🔍</div>
+        <h2 class="title is-3" style="color: var(--primary-green) !important;">
+          404 - Page Not Found
+        </h2>
+        <p class="subtitle is-6 mb-5" style="color: var(--text-muted);">
+          The page you are looking for does not exist or has been moved.
+        </p>
+
+        <div class="buttons is-centered">
+          <a href="/" class="button is-primary">
+            🏠 Back to Home
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+|/section|

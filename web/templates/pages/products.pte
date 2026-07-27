@@ -1,0 +1,131 @@
+|layout layouts/app|
+
+|section title| Manage Products |/section|
+
+|section content|
+<div class="container">
+  <div class="level mb-5">
+    <div class="level-left">
+      <div>
+        <h1 class="title is-2 mb-1" style="color: var(--primary-green) !important;">
+          Menu Products
+        </h1>
+        <p class="subtitle is-6" style="color: var(--text-muted);">
+          Add, update, and manage your food business menu catalog.
+        </p>
+      </div>
+    </div>
+    <div class="level-right">
+      <a href="/app/|Tenant.Slug|/products/new" class="button is-primary">
+        ➕ Add New Product
+      </a>
+    </div>
+  </div>
+
+  <!-- Filters & Search -->
+  <div class="box mb-5 p-4" style="background-color: var(--bg-secondary) !important;">
+    <form hx-get="/app/|Tenant.Slug|/products" hx-target="#products-table-body" hx-trigger="keyup changed delay:300ms from:#search-input, change from:#category-select">
+      <div class="columns">
+        <!-- Search Input -->
+        <div class="column is-8">
+          <div class="field">
+            <div class="control">
+              <input id="search-input" name="q" class="input" type="text" placeholder="Search by product name or code..." value="|Query ?? ''|">
+            </div>
+          </div>
+        </div>
+        
+        <!-- Category Filter -->
+        <div class="column is-4">
+          <div class="field">
+            <div class="control">
+              <div class="select is-fullwidth">
+                <select id="category-select" name="category">
+                  <option value="">All Categories</option>
+                  |each cat in Categories|
+                    <option value="|cat|" |cat == SelectedCategory ? 'selected' : ''|>|cat|</option>
+                  |/each|
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Products List Box -->
+  <div class="box">
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Availability</th>
+            <th class="has-text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="products-table-body">
+          |fragment product-rows|
+            |each p in Products|
+              <tr id="product-row-|p.ID|">
+                <td>
+                  <span class="tag is-dark">|p.Code|</span>
+                </td>
+                <td>
+                  <strong>|p.Name|</strong>
+                  |if p.Description|
+                    <p class="is-size-7" style="color: var(--text-muted);">|p.Description|</p>
+                  |/if|
+                </td>
+                <td>
+                  |p.Category|
+                </td>
+                <td>
+                  <strong>|p.PriceFormatted|</strong>
+                </td>
+                <td>
+                  <!-- Availability Toggle using HTMX -->
+                  <button 
+                    hx-patch="/app/|Tenant.Slug|/products/|p.ID|/availability" 
+                    hx-target="#product-row-|p.ID|" 
+                    hx-swap="outerHTML" 
+                    class="button is-small |p.IsAvailable ? 'is-success' : 'is-warning'|"
+                    style="border: none !important;">
+                    |p.IsAvailable ? 'Available' : 'Unavailable'|
+                  </button>
+                </td>
+                <td class="has-text-right">
+                  <div class="buttons is-right">
+                    <a href="/app/|Tenant.Slug|/products/|p.ID|/edit" class="button is-small">
+                      ✏️ Edit
+                    </a>
+                    
+                    <button 
+                      hx-delete="/app/|Tenant.Slug|/products/|p.ID|" 
+                      hx-confirm="Are you sure you want to archive '|p.Name|'? Archived products will not appear in the cashier grid." 
+                      hx-target="#product-row-|p.ID|" 
+                      hx-swap="delete" 
+                      class="button is-danger is-small">
+                      🗑️ Archive
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            |else|
+              <tr>
+                <td colspan="6" class="has-text-centered py-6" style="color: var(--text-muted);">
+                  No products found. Start by <a href="/app/|Tenant.Slug|/products/new" style="color: var(--primary-green);">adding a menu item</a>!
+                </td>
+              </tr>
+            |/each|
+          |/fragment|
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+|/section|

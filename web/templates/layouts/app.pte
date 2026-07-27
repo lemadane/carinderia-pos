@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>|yield title| - Carinderia POS</title>
+  
+  <!-- CSS assets -->
+  <link rel="stylesheet" href="/static/vendor/bulma/css/bulma.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- PWA configurations -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#06140F">
+  
+  <!-- JS assets -->
+  <script src="/static/vendor/htmx/htmx.min.js"></script>
+  <script defer src="/static/vendor/alpine/alpine.min.js"></script>
+  
+  <!-- Yield extra head elements -->
+  |yield head|
+</head>
+<body hx-headers='{"X-Requested-With": "XMLHttpRequest"}'>
+  
+  |if Tenant|
+    <!-- Authenticated / Tenant Shell -->
+    <div class="app-container">
+      
+      <!-- Desktop Sidebar -->
+      <aside class="sidebar is-hidden-mobile no-print">
+        <div class="has-text-centered mb-5">
+          <h2 class="title is-4" style="color: var(--primary-green) !important;">
+            🍲 |Profile.BusinessName|
+          </h2>
+          <span class="tag is-dark">POS System</span>
+        </div>
+        
+        <nav class="sidebar-menu">
+          <ul class="sidebar-menu-list">
+            <li>
+              <a href="/app/|Tenant.Slug|/dashboard" class="|activePage == 'dashboard' ? 'is-active' : ''|">
+                📊 Dashboard
+              </a>
+            </li>
+            <li>
+              <a href="/app/|Tenant.Slug|/pos" class="|activePage == 'pos' ? 'is-active' : ''|">
+                🛒 POS (Cashier)
+              </a>
+            </li>
+            <li>
+              <a href="/app/|Tenant.Slug|/products" class="|activePage == 'products' ? 'is-active' : ''|">
+                📋 Menu Products
+              </a>
+            </li>
+            <li>
+              <a href="/app/|Tenant.Slug|/sales" class="|activePage == 'sales' ? 'is-active' : ''|">
+                📈 Sales History
+              </a>
+            </li>
+            <li>
+              <a href="/app/|Tenant.Slug|/settings" class="|activePage == 'settings' ? 'is-active' : ''|">
+                ⚙️ Settings
+              </a>
+            </li>
+          </ul>
+        </nav>
+        
+        <hr style="background-color: var(--border-color); height: 1px; margin: 2rem 0;">
+        
+        <div class="has-text-centered">
+          <p class="is-size-7" style="color: var(--text-muted);">Store ID: |Tenant.ID|</p>
+        </div>
+      </aside>
+      
+      <!-- Main body containing pages -->
+      <div class="main-content">
+        
+        <!-- Mobile Navbar Header -->
+        <nav class="navbar is-hidden-tablet is-dark no-print mb-4" style="background-color: var(--bg-secondary) !important;">
+          <div class="navbar-brand">
+            <a class="navbar-item title is-5 mb-0" style="color: var(--primary-green) !important;">
+              🍲 |Profile.BusinessName|
+            </a>
+            
+            <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="mobileNavbar" onclick="document.getElementById('mobileNavbar').classList.toggle('is-active')">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </a>
+          </div>
+          
+          <div id="mobileNavbar" class="navbar-menu" style="background-color: var(--bg-secondary) !important;">
+            <div class="navbar-start">
+              <a class="navbar-item" href="/app/|Tenant.Slug|/dashboard">📊 Dashboard</a>
+              <a class="navbar-item" href="/app/|Tenant.Slug|/pos">🛒 POS</a>
+              <a class="navbar-item" href="/app/|Tenant.Slug|/products">📋 Menu Products</a>
+              <a class="navbar-item" href="/app/|Tenant.Slug|/sales">📈 Sales History</a>
+              <a class="navbar-item" href="/app/|Tenant.Slug|/settings">⚙️ Settings</a>
+            </div>
+          </div>
+        </nav>
+        
+        <!-- Toast Notification Area -->
+        <div id="toast-container" class="no-print">
+          |yield toast|
+        </div>
+        
+        <!-- Page yield content -->
+        |yield content|
+      </div>
+      
+    </div>
+    
+  |else|
+    <!-- Public Layout -->
+    <header class="navbar is-dark no-print" style="background-color: var(--bg-secondary) !important; border-bottom: 1px solid var(--border-color);">
+      <div class="container">
+        <div class="navbar-brand">
+          <a class="navbar-item" href="/" style="font-weight: bold; font-size: 1.25rem; color: var(--primary-green) !important;">
+            🍲 Carinderia POS
+          </a>
+        </div>
+        <div class="navbar-end">
+          <div class="navbar-item">
+            <div class="buttons">
+              <a class="button is-primary" href="/tenants/register">
+                Register Business
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <main class="container p-4">
+      |yield content|
+    </main>
+  |/if|
+  
+  <!-- Service Worker Script -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('ServiceWorker registered:', reg.scope))
+          .catch(err => console.log('ServiceWorker registration failed:', err));
+      });
+    }
+  </script>
+  
+  |yield scripts|
+</body>
+</html>

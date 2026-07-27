@@ -1,0 +1,64 @@
+|layout layouts/app|
+
+|section title| Welcome |/section|
+
+|section content|
+<section class="section">
+  <div class="container has-text-centered py-6">
+    <h1 class="title is-1 mb-4" style="font-weight: 800; color: var(--primary-green) !important;">
+      🍲 Carinderia POS
+    </h1>
+    <p class="subtitle is-3 mb-6" style="color: var(--text-muted);">
+      Ang modernong POS at benta-tracker para sa maliliit na kainan at carinderia sa Pilipinas.
+    </p>
+    
+    <div class="columns is-centered mb-6">
+      <div class="column is-8">
+        <div class="box p-5" style="border-radius: 12px;">
+          <h3 class="title is-4 mb-4">Start Growing Your Business Today</h3>
+          <p class="mb-5">
+            Register your business profile and instantly set up a completely isolated, secure POS terminal. Log sales, manage menu items, print digital receipts, and track your daily earnings on any mobile phone or desktop device.
+          </p>
+          <div class="buttons is-centered">
+            <a class="button is-primary is-large" href="/tenants/register">
+              🚀 Setup Your Carinderia POS
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="columns is-multiline">
+      <div class="column is-4">
+        <div class="box card-box" style="height: 100%;">
+          <div class="is-size-1 mb-3">📱</div>
+          <h4 class="title is-4">Mobile First Design</h4>
+          <p class="is-size-6" style="color: var(--text-muted);">
+            Fully optimized for smartphones and tablets. Keep track of sales directly from your pocket right at the counter.
+          </p>
+        </div>
+      </div>
+      
+      <div class="column is-4">
+        <div class="box card-box" style="height: 100%;">
+          <div class="is-size-1 mb-3">⚡</div>
+          <h4 class="title is-4">Offline Ready (PWA)</h4>
+          <p class="is-size-6" style="color: var(--text-muted);">
+            Installable on your home screen. Keep accessing your menu catalog even with weak internet.
+          </p>
+        </div>
+      </div>
+      
+      <div class="column is-4">
+        <div class="box card-box" style="height: 100%;">
+          <div class="is-size-1 mb-3">🔒</div>
+          <h4 class="title is-4">Isolated Tenant DB</h4>
+          <p class="is-size-6" style="color: var(--text-muted);">
+            Every carinderia gets a completely dedicated database. Your operational records are strictly kept private to you.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+|/section|

@@ -1,0 +1,98 @@
+|layout layouts/app|
+
+|section title| Register Your Carinderia |/section|
+
+|section content|
+<section class="section">
+  <div class="columns is-centered">
+    <div class="column is-6">
+      <div class="box p-6" style="border-radius: 12px;">
+        <h2 class="title is-3 has-text-centered mb-2" style="color: var(--primary-green) !important;">
+          Register Your Business
+        </h2>
+        <p class="subtitle is-6 has-text-centered mb-5" style="color: var(--text-muted);">
+          Create your isolated Carinderia POS database instantly.
+        </p>
+
+        |if Message|
+          <div class="notification is-danger">
+            |Message|
+          </div>
+        |/if|
+
+        <form action="/tenants/register" method="POST" hx-boost="false">
+          <!-- Business Name -->
+          <div class="field">
+            <label class="label">Business Name <span class="has-text-danger">*</span></label>
+            <div class="control">
+              <input class="input |Fields.business_name ? 'is-danger' : ''|" type="text" name="business_name" value="|Form.business_name ?? ''|" placeholder="e.g. Aling Nena's Carinderia" required>
+            </div>
+            |if Fields.business_name|
+              <p class="help is-danger">|Fields.business_name|</p>
+            |/if|
+          </div>
+
+          <!-- Tenant Slug -->
+          <div class="field">
+            <label class="label">URL Slug / Address <span class="has-text-danger">*</span></label>
+            <div class="field has-addons mb-1">
+              <div class="control">
+                <a class="button is-static" style="background-color: var(--bg-secondary) !important; border-color: var(--border-color) !important; color: var(--text-muted) !important;">
+                  /app/
+                </a>
+              </div>
+              <div class="control is-expanded">
+                <input class="input |Fields.slug ? 'is-danger' : ''|" type="text" name="slug" value="|Form.slug ?? ''|" placeholder="aling-nenas-kainan" required>
+              </div>
+            </div>
+            <p class="help" style="color: var(--text-muted);">
+              3-50 chars. Lowercase letters, numbers, and single hyphens only. E.g. <code>lemuels-carinderia</code>
+            </p>
+            |if Fields.slug|
+              <p class="help is-danger">|Fields.slug|</p>
+            |/if|
+          </div>
+
+          <!-- Address -->
+          <div class="field">
+            <label class="label">Physical Address</label>
+            <div class="control">
+              <input class="input |Fields.address ? 'is-danger' : ''|" type="text" name="address" value="|Form.address ?? ''|" placeholder="e.g. 123 Rizal Street, Manila">
+            </div>
+            |if Fields.address|
+              <p class="help is-danger">|Fields.address|</p>
+            |/if|
+          </div>
+
+          <!-- Contact Number -->
+          <div class="field">
+            <label class="label">Contact Number</label>
+            <div class="control">
+              <input class="input |Fields.contact_number ? 'is-danger' : ''|" type="text" name="contact_number" value="|Form.contact_number ?? ''|" placeholder="e.g. 09171234567">
+            </div>
+            |if Fields.contact_number|
+              <p class="help is-danger">|Fields.contact_number|</p>
+            |/if|
+          </div>
+
+          <!-- Submit Button -->
+          <div class="field mt-5">
+            <div class="control">
+              <button type="submit" class="button is-primary is-fullwidth">
+                ✨ Initialize POS & Database
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <hr style="background-color: var(--border-color); height: 1px; margin: 1.5rem 0;">
+        <div class="has-text-centered">
+          <p class="is-size-6">
+            <a href="/" style="color: var(--primary-green);">← Back to Home</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+|/section|

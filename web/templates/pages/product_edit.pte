@@ -1,0 +1,133 @@
+|layout layouts/app|
+
+|section title| Edit Product |/section|
+
+|section content|
+<div class="container">
+  <nav class="breadcrumb" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="/app/|Tenant.Slug|/products">Products</a></li>
+      <li class="is-active"><a href="#" aria-current="page">Edit Product</a></li>
+    </ul>
+  </nav>
+
+  <div class="columns is-centered">
+    <div class="column is-8">
+      |fragment edit-form-box|
+      <div class="box" id="edit-form-box">
+        <h2 class="title is-4 mb-5" style="color: var(--primary-green) !important;">
+          Edit Menu Item - |Product.Name|
+        </h2>
+
+        |if Message|
+          <div class="notification is-danger">
+            |Message|
+          </div>
+        |/if|
+
+        <form hx-patch="/app/|Tenant.Slug|/products/|Product.ID|" hx-target="#edit-form-box" hx-swap="outerHTML">
+          <div class="columns is-multiline">
+            <!-- Code -->
+            <div class="column is-6">
+              <div class="field">
+                <label class="label">Product Code <span class="has-text-danger">*</span></label>
+                <div class="control">
+                  <input class="input |Fields.code ? 'is-danger' : ''|" type="text" name="code" value="|Form.code ?? Product.Code|" placeholder="e.g. ADB01" required>
+                </div>
+                |if Fields.code|
+                  <p class="help is-danger">|Fields.code|</p>
+                |/if|
+              </div>
+            </div>
+
+            <!-- Name -->
+            <div class="column is-6">
+              <div class="field">
+                <label class="label">Product Name <span class="has-text-danger">*</span></label>
+                <div class="control">
+                  <input class="input |Fields.name ? 'is-danger' : ''|" type="text" name="name" value="|Form.name ?? Product.Name|" placeholder="e.g. Pork Adobo" required>
+                </div>
+                |if Fields.name|
+                  <p class="help is-danger">|Fields.name|</p>
+                |/if|
+              </div>
+            </div>
+
+            <!-- Category -->
+            <div class="column is-6">
+              <div class="field">
+                <label class="label">Category <span class="has-text-danger">*</span></label>
+                <div class="control">
+                  <div class="select is-fullwidth">
+                    <select name="category" required>
+                      <option value="">Select Category</option>
+                      <option value="Ulam" |(Form.category ?? Product.Category) == 'Ulam' ? 'selected' : ''|>Ulam</option>
+                      <option value="Rice" |(Form.category ?? Product.Category) == 'Rice' ? 'selected' : ''|>Rice</option>
+                      <option value="Snacks" |(Form.category ?? Product.Category) == 'Snacks' ? 'selected' : ''|>Snacks</option>
+                      <option value="Drinks" |(Form.category ?? Product.Category) == 'Drinks' ? 'selected' : ''|>Drinks</option>
+                      <option value="Dessert" |(Form.category ?? Product.Category) == 'Dessert' ? 'selected' : ''|>Dessert</option>
+                      <option value="Extra" |(Form.category ?? Product.Category) == 'Extra' ? 'selected' : ''|>Extra</option>
+                    </select>
+                  </div>
+                </div>
+                |if Fields.category|
+                  <p class="help is-danger">|Fields.category|</p>
+                |/if|
+              </div>
+            </div>
+
+            <!-- Price -->
+            <div class="column is-6">
+              <div class="field">
+                <label class="label">Unit Price (₱) <span class="has-text-danger">*</span></label>
+                <div class="control">
+                  <input class="input |Fields.price ? 'is-danger' : ''|" type="text" name="price" value="|Form.price ?? Product.PriceFormattedRaw|" placeholder="e.g. 120.00" required>
+                </div>
+                |if Fields.price|
+                  <p class="help is-danger">|Fields.price|</p>
+                |/if|
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="column is-12">
+              <div class="field">
+                <label class="label">Description</label>
+                <div class="control">
+                  <textarea class="textarea |Fields.description ? 'is-danger' : ''|" name="description" placeholder="Optional details">|Form.description ?? Product.Description|</textarea>
+                </div>
+                |if Fields.description|
+                  <p class="help is-danger">|Fields.description|</p>
+                |/if|
+              </div>
+            </div>
+
+            <!-- Availability -->
+            <div class="column is-12">
+              <div class="field">
+                <div class="control">
+                  <label class="checkbox">
+                    <input type="checkbox" name="is_available" value="true" |(Form.is_available ?? (Product.IsAvailable ? 'true' : 'false')) == 'true' ? 'checked' : ''|>
+                    Available for purchase (Show in Cashier POS)
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="field is-grouped mt-5">
+            <div class="control">
+              <button type="submit" class="button is-primary">Update Product</button>
+            </div>
+            <div class="control">
+              <a href="/app/|Tenant.Slug|/products" class="button">Cancel</a>
+            </div>
+          </div>
+        </form>
+      </div>
+      |/fragment|
+    </div>
+  </div>
+</div>
+|/section|

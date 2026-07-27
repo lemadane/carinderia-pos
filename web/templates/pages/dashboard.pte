@@ -1,0 +1,146 @@
+|layout layouts/app|
+
+|section title| Dashboard |/section|
+
+|section content|
+<div class="container">
+  <!-- Welcome Banner -->
+  <div class="columns mb-5">
+    <div class="column">
+      <h1 class="title is-2 mb-1" style="color: var(--primary-green) !important;">
+        Mabuhay, |Profile.BusinessName|!
+      </h1>
+      <p class="subtitle is-6" style="color: var(--text-muted);">
+        Here's how your business is doing today.
+      </p>
+    </div>
+  </div>
+
+  <!-- Metric Widgets -->
+  <div class="columns is-multiline mb-6">
+    <!-- Today's Gross Sales -->
+    <div class="column is-4">
+      <div class="box p-5" style="border-left: 5px solid var(--primary-green);">
+        <p class="heading" style="color: var(--text-muted); font-size: 0.8rem; font-weight: 600;">
+          🔴 TODAY'S GROSS SALES
+        </p>
+        <h2 class="title is-3" style="color: var(--primary-green) !important; font-weight: 700; margin-top: 0.25rem;">
+          |TodaySalesFormatted|
+        </h2>
+        <p class="is-size-7" style="color: var(--text-muted);">Excluded voided transactions</p>
+      </div>
+    </div>
+
+    <!-- Completed Transactions -->
+    <div class="column is-4">
+      <div class="box p-5" style="border-left: 5px solid var(--light-green);">
+        <p class="heading" style="color: var(--text-muted); font-size: 0.8rem; font-weight: 600;">
+          🛒 TRANSACTIONS TODAY
+        </p>
+        <h2 class="title is-3" style="margin-top: 0.25rem; font-weight: 700;">
+          |TodayCount|
+        </h2>
+        <p class="is-size-7" style="color: var(--text-muted);">Completed sales orders</p>
+      </div>
+    </div>
+
+    <!-- Available Menu Items -->
+    <div class="column is-4">
+      <div class="box p-5" style="border-left: 5px solid #3b82f6;">
+        <p class="heading" style="color: var(--text-muted); font-size: 0.8rem; font-weight: 600;">
+          🍲 ACTIVE MENU PRODUCTS
+        </p>
+        <h2 class="title is-3" style="margin-top: 0.25rem; font-weight: 700;">
+          |AvailableProductCount|
+        </h2>
+        <p class="is-size-7" style="color: var(--text-muted);">Available in POS grid</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Action Buttons -->
+  <div class="columns mb-6">
+    <div class="column">
+      <div class="box p-4" style="background-color: var(--bg-secondary) !important;">
+        <h3 class="title is-5 mb-3">Quick Actions</h3>
+        <div class="buttons">
+          <a href="/app/|Tenant.Slug|/pos" class="button is-primary">
+            🛒 Open Cashier POS
+          </a>
+          <a href="/app/|Tenant.Slug|/products" class="button">
+            📋 Manage Menu Items
+          </a>
+          <a href="/app/|Tenant.Slug|/sales" class="button">
+            📈 View All Sales History
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Sales Table -->
+  <div class="columns">
+    <div class="column">
+      <div class="box">
+        <div class="level mb-4">
+          <div class="level-left">
+            <h3 class="title is-4 mb-0">Recent Completed Transactions</h3>
+          </div>
+          <div class="level-right">
+            <a href="/app/|Tenant.Slug|/sales" class="is-size-6" style="color: var(--primary-green);">
+              View All →
+            </a>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable">
+            <thead>
+              <tr>
+                <th>Receipt Number</th>
+                <th>Time</th>
+                <th>Items Count</th>
+                <th>Payment</th>
+                <th>Total</th>
+                <th>Receipt</th>
+              </tr>
+            </thead>
+            <tbody>
+              |each sale in RecentSales|
+                <tr>
+                  <td>
+                    <strong>|sale.ReceiptNumber|</strong>
+                  </td>
+                  <td>
+                    |sale.TimeFormatted|
+                  </td>
+                  <td>
+                    |sale.ItemCount| item(s)
+                  </td>
+                  <td>
+                    <span class="tag is-dark">|sale.PaymentMethod, upper|</span>
+                  </td>
+                  <td>
+                    <strong style="color: var(--primary-green);">|sale.TotalFormatted|</strong>
+                  </td>
+                  <td>
+                    <a href="/app/|Tenant.Slug|/sales/|sale.ID|" class="button is-small">
+                      👁️ View
+                    </a>
+                  </td>
+                </tr>
+              |else|
+                <tr>
+                  <td colspan="6" class="has-text-centered py-5" style="color: var(--text-muted);">
+                    No transactions completed today yet. Go to <a href="/app/|Tenant.Slug|/pos" style="color: var(--primary-green);">POS Cashier</a> to make a sale!
+                  </td>
+                </tr>
+              |/each|
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+|/section|

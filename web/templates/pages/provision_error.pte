@@ -1,0 +1,39 @@
+|layout layouts/app|
+
+|section title| Provisioning Error |/section|
+
+|section content|
+<section class="section">
+  <div class="columns is-centered">
+    <div class="column is-6">
+      <div class="box p-6 has-text-centered" style="border-radius: 12px; border-color: var(--danger-color) !important;">
+        <div class="is-size-1 mb-4">⚠️</div>
+        <h2 class="title is-3" style="color: var(--danger-color) !important;">
+          Setup Failed
+        </h2>
+        <p class="subtitle is-6 mb-5" style="color: var(--text-muted);">
+          We encountered an issue while initializing your isolated database.
+        </p>
+
+        <div class="notification is-dark" style="background-color: var(--bg-secondary) !important; border: 1px solid var(--border-color); text-align: left;">
+          <p><strong>System Log:</strong></p>
+          <p style="font-family: monospace; color: var(--text-muted);">|Message ?? 'Failed to write WAL or initialize schema metadata'|</p>
+        </div>
+
+        <p class="mb-5">
+          This could be due to disk space constraints, file permissions, or a temporary database lock. The failed registry attempt has been marked, and system administrators have been notified.
+        </p>
+
+        <div class="buttons is-centered">
+          <a href="/tenants/register" class="button is-primary">
+            🔄 Try Again
+          </a>
+          <a href="/" class="button">
+            🏠 Back to Home
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+|/section|
